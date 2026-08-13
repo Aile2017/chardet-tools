@@ -1,0 +1,5 @@
+obj/
+release/
+*.exe
+*.obj
+*.res
