@@ -1,0 +1,432 @@
+<title>Three Detectors, One Directory</title>
+<style>
+  :root {
+    --paper: #f5f1e8;
+    --surface: #fffdf7;
+    --surface-2: #efe9d9;
+    --ink: #231f18;
+    --ink-muted: #6f6656;
+    --accent: #3c6e6a;
+    --accent-soft: #dde9e4;
+    --ok: #4a7a3d;
+    --ok-soft: #e2ecdc;
+    --warn: #b5541c;
+    --warn-soft: #f5e3d3;
+    --border: #e3dcc9;
+    --shadow: 0 1px 2px rgba(35,31,24,0.06), 0 8px 24px rgba(35,31,24,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #181613;
+      --surface: #211e19;
+      --surface-2: #29251e;
+      --ink: #efe8d8;
+      --ink-muted: #a89c86;
+      --accent: #7fc4bb;
+      --accent-soft: #25423d;
+      --ok: #8bc47a;
+      --ok-soft: #26331f;
+      --warn: #e2924f;
+      --warn-soft: #3c2c1c;
+      --border: #3a3429;
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #181613;
+    --surface: #211e19;
+    --surface-2: #29251e;
+    --ink: #efe8d8;
+    --ink-muted: #a89c86;
+    --accent: #7fc4bb;
+    --accent-soft: #25423d;
+    --ok: #8bc47a;
+    --ok-soft: #26331f;
+    --warn: #e2924f;
+    --warn-soft: #3c2c1c;
+    --border: #3a3429;
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 28px 80px;
+  }
+  h1, h2, h3 { font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif; text-wrap: balance; margin: 0; }
+  .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; }
+
+  header.page { display: flex; flex-direction: column; gap: 14px; margin-bottom: 36px; }
+  .eyebrow {
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  h1 { font-size: 34px; font-weight: 600; color: var(--ink); }
+  .lede { max-width: 66ch; color: var(--ink-muted); font-size: 15.5px; }
+  .lede code { font-family: "SFMono-Regular", Consolas, monospace; background: var(--surface-2); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.92em; color: var(--ink); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat .n { font-family: "Iowan Old Style", Georgia, serif; font-size: 28px; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1; }
+  .stat .n small { font-size: 15px; color: var(--ink-muted); font-family: inherit; }
+  .stat .l { font-size: 12px; color: var(--ink-muted); letter-spacing: 0.02em; }
+
+  .callout {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 36px;
+    box-shadow: var(--shadow);
+  }
+  .callout h3 { font-size: 16px; margin-bottom: 8px; color: var(--ink); }
+  .callout p { margin: 0 0 10px; color: var(--ink-muted); font-size: 14.5px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout ul { margin: 8px 0 0; padding-left: 20px; color: var(--ink-muted); font-size: 14px; }
+  .callout li { margin-bottom: 4px; }
+  .callout .ex { color: var(--ink); }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .controls input[type="search"] {
+    font: inherit;
+    font-size: 13.5px;
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    min-width: 220px;
+  }
+  .controls input[type="search"]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.chip {
+    font: inherit;
+    font-size: 12.5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  button.chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .spacer { flex: 1; }
+  .count-label { font-size: 12.5px; color: var(--ink-muted); white-space: nowrap; }
+
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 880px; }
+  thead th {
+    position: sticky; top: 0;
+    background: var(--surface-2);
+    text-align: left;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  thead th:hover { color: var(--ink); }
+  thead th.sorted { color: var(--accent); }
+  tbody td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  tbody tr:hover td { background: var(--surface-2); }
+  td.fname { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.8px; color: var(--ink); }
+  td.size { font-variant-numeric: tabular-nums; color: var(--ink-muted); text-align: right; }
+  td.hint { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.5px; color: var(--ink-muted); }
+  td.enc { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12.8px; }
+  td.enc.hit { color: var(--ok); font-weight: 600; }
+  td.enc.miss { color: var(--warn); }
+  td.enc.na { color: var(--ink-muted); font-style: italic; }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .badge.content { background: var(--accent-soft); color: var(--accent); }
+  .badge.stub { background: var(--surface-2); color: var(--ink-muted); border: 1px solid var(--border); }
+  .badge.toplevel { background: var(--ok-soft); color: var(--ok); }
+
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .agree-cell { font-size: 12.5px; color: var(--ink-muted); white-space: nowrap; }
+  .agree-cell.ok { color: var(--ok); }
+  .agree-cell.warn { color: var(--warn); }
+
+  footer.note {
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    max-width: 70ch;
+  }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 12px; color: var(--ink-muted); padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <div class="eyebrow">chardet-tools — field test</div>
+    <h1>Three Detectors, One Directory</h1>
+    <p class="lede">
+      <span class="mono">uchardet-cli</span>, <span class="mono">chardet-cli</span>, and <span class="mono">ced-cli</span>
+      each scanned every file in Vim's <code>runtime/lang</code> menu-translation set — 153 files spanning
+      two dozen languages. Most filenames end in an encoding name (<code>.latin1.vim</code>, <code>.utf-8.vim</code>,
+      <code>.cp1250.vim</code>…), but the majority of those files are one-line stubs that just <code>source</code>
+      the real file — meaning the name promises an encoding the bytes never deliver.
+    </p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="callout">
+    <h3>Filenames lie more often than not</h3>
+    <p>
+      Of the 153 files, <span class="ex">97 are include-only stubs</span> under 1&nbsp;KB — plain ASCII regardless of what
+      the filename claims. Only <span class="ex">52 files carry real, encoded text</span>; the rest of the directory is
+      naming convention, not content.
+    </p>
+    <p>Two ways the filename misled a naive check:</p>
+    <ul>
+      <li><span class="ex">Stubs with a stray accented byte</span> — <span class="mono">menu_pt_pt.utf-8.vim</span> is 67 bytes,
+        almost all ASCII, but the one accented character it carries ("Portugu<span class="mono">ê</span>s") is just enough
+        signal to make the three tools disagree: <span class="mono">windows-1258</span>,
+        <span class="mono">ISO-8859-9</span>, and <span class="mono">UTF-8</span> (the only one actually right).</li>
+      <li><span class="ex">Content files whose true encoding isn't what the name says</span> — five files where
+        <em>none</em> of the three tools agreed with the filename's encoding token at all, e.g.
+        <span class="mono">menu_nl_nl.latin1.vim</span> (named "latin1", detected as
+        Mac Central European / ISO-8859-2 / windows-1257 by the three tools respectively) and
+        <span class="mono">menu_is_is.latin1.vim</span> (UTF-8 / ISO-8859-2 / ISO-8859-10).</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <div class="controls">
+      <input type="search" id="search" placeholder="Filter by filename…" aria-label="Filter by filename">
+      <div class="chip-row" id="catChips">
+        <button class="chip" data-cat="all" aria-pressed="true">All 153</button>
+        <button class="chip" data-cat="content" aria-pressed="false">Content 52</button>
+        <button class="chip" data-cat="stub" aria-pressed="false">Stub 97</button>
+        <button class="chip" data-cat="toplevel" aria-pressed="false">Build files 4</button>
+      </div>
+      <button class="chip" id="disagreeOnly" data-active="false" aria-pressed="false">Disagreements only</button>
+      <div class="spacer"></div>
+      <span class="count-label" id="countLabel"></span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="name">File</th>
+            <th data-key="size" style="text-align:right">Bytes</th>
+            <th data-key="category">Kind</th>
+            <th data-key="hint">Filename says</th>
+            <th data-key="uchardet">uchardet</th>
+            <th data-key="chardet">chardet</th>
+            <th data-key="ced">ced</th>
+            <th data-key="agree">3-way</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="legend">
+      <span><span class="dot ok"></span> all three detectors agree</span>
+      <span><span class="dot warn"></span> detectors disagree</span>
+      <span><span class="mono" style="color:var(--ok)">green mono</span> = matches filename's claimed encoding</span>
+      <span><span class="mono" style="color:var(--warn)">amber mono</span> = contradicts it</span>
+      <span><span class="mono" style="font-style:italic">unknown</span> = ced found no non-ASCII evidence (its ASCII_7BIT/UNKNOWN case)</span>
+    </div>
+  </div>
+
+  <footer class="note">
+    Detection ran via <span class="mono">uchardet.dll</span>, <span class="mono">chardet.dll</span> (libchardet), and
+    <span class="mono">ced.dll</span> (Google compact_enc_det), each invoked once per file through the three CLI wrappers
+    in this repo. "3-way" agreement ignores ced's <span class="mono">unknown</span> result, since that's a deliberate
+    no-signal answer rather than a competing guess.
+  </footer>
+</div>
+
+<script>
+  const DATA = [{"name":"Make_all.mak","size":776,"category":"toplevel","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"Make_mvc.mak","size":22840,"category":"toplevel","hint":null,"uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":null},{"name":"Makefile","size":9765,"category":"toplevel","hint":null,"uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":null},{"name":"README.txt","size":1839,"category":"toplevel","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"menu_af.latin1.vim","size":73,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_af.utf-8.vim","size":92,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_af_af.latin1.vim","size":11164,"category":"content","hint":"latin1","uchardet":"MAC-CENTRALEUROPE","chardet":"windows-1252","ced":"ISO-8859-1","agree":false,"hintMatchCount":1},{"name":"menu_af_af.utf-8.vim","size":92,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ca.latin1.vim","size":75,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ca.utf-8.vim","size":154,"category":"stub","hint":"utf-8","uchardet":"WINDOWS-1250","chardet":"windows-1250","ced":"UTF-8","agree":false,"hintMatchCount":1},{"name":"menu_ca_es.latin1.vim","size":14741,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_ca_es.utf-8.vim","size":154,"category":"stub","hint":"utf-8","uchardet":"WINDOWS-1250","chardet":"windows-1250","ced":"UTF-8","agree":false,"hintMatchCount":1},{"name":"menu_chinese(gb)_gb.936.vim","size":270,"category":"stub","hint":"936","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_chinese(taiwan)_taiwan.950.vim","size":284,"category":"stub","hint":"950","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_chinese_gb.936.vim","size":21843,"category":"content","hint":"936","uchardet":"GB18030","chardet":"GB18030","ced":"GB2312","agree":false,"hintMatchCount":0},{"name":"menu_chinese_taiwan.950.vim","size":12801,"category":"content","hint":"950","uchardet":"BIG5","chardet":"EUC-JP","ced":"Big5","agree":false,"hintMatchCount":2},{"name":"menu_cs.cp1250.vim","size":82,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_cs.latin1.vim","size":82,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_cs_cz.cp1250.vim","size":82,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_cs_cz.iso_8859-2.vim","size":12958,"category":"content","hint":"iso_8859-2","uchardet":"ISO-8859-2","chardet":"windows-1252","ced":"windows-1250","agree":false,"hintMatchCount":1},{"name":"menu_cs_cz.latin1.vim","size":83,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_cs_cz.utf-8.vim","size":13440,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_czech_czech_republic.1250.vim","size":12950,"category":"content","hint":"1250","uchardet":"WINDOWS-1250","chardet":"ISO-8859-2","ced":"windows-1250","agree":false,"hintMatchCount":2},{"name":"menu_czech_czech_republic.1252.vim","size":113,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_czech_czech_republic.ascii.vim","size":12970,"category":"content","hint":"ascii","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":2},{"name":"menu_da.latin1.vim","size":90,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_da.utf-8.vim","size":17250,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_de.latin1.vim","size":94,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_de.utf-8.vim","size":89,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_de_de.latin1.vim","size":13736,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_de_de.utf-8.vim","size":89,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_en_gb.latin1.vim","size":484,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_en_gb.utf-8.vim","size":74,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_english_united_kingdom.1252.vim","size":84,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_english_united_kingdom.ascii.vim","size":84,"category":"stub","hint":"ascii","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":2},{"name":"menu_eo.utf-8.vim","size":17836,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_eo_eo.utf-8.vim","size":88,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_eo_xx.utf-8.vim","size":88,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_es.latin1.vim","size":71,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_es.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_es_es.latin1.vim","size":14683,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_es_es.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fi.latin1.vim","size":92,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fi.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fi_fi.latin1.vim","size":17837,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"windows-1257","agree":false,"hintMatchCount":2},{"name":"menu_fi_fi.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_finnish_finland.1252.vim","size":106,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fr.latin1.vim","size":94,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fr.utf-8.vim","size":89,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_fr_fr.latin1.vim","size":19436,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_fr_fr.utf-8.vim","size":89,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_french_france.1252.vim","size":105,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_german_germany.1252.vim","size":105,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_hu.iso_8859-2.vim","size":94,"category":"stub","hint":"iso_8859-2","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_hu.utf-8.vim","size":89,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_hu_hu.iso_8859-2.vim","size":10514,"category":"content","hint":"iso_8859-2","uchardet":"ISO-8859-2","chardet":"ISO-8859-2","ced":"windows-1250","agree":false,"hintMatchCount":2},{"name":"menu_hu_hu.utf-8.vim","size":10865,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_is.latin1.vim","size":97,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_is.utf-8.vim","size":92,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_is_is.latin1.vim","size":15545,"category":"content","hint":"latin1","uchardet":"UTF-8","chardet":"ISO-8859-2","ced":"ISO-8859-10","agree":false,"hintMatchCount":0},{"name":"menu_is_is.utf-8.vim","size":92,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_it.latin1.vim","size":71,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_it.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_it_it.latin1.vim","size":19272,"category":"content","hint":"latin1","uchardet":"ISO-8859-16","chardet":"windows-1252","ced":"ISO-8859-10","agree":false,"hintMatchCount":0},{"name":"menu_it_it.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_italian_italy.1252.vim","size":82,"category":"stub","hint":"1252","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja.cp932.vim","size":292,"category":"stub","hint":"cp932","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja.euc-jp.vim","size":343,"category":"stub","hint":"euc-jp","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja.eucjp.vim","size":347,"category":"stub","hint":"eucjp","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja.ujis.vim","size":346,"category":"stub","hint":"ujis","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja.utf-8.vim","size":131,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja_jp.cp932.vim","size":292,"category":"stub","hint":"cp932","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja_jp.euc-jp.vim","size":12777,"category":"content","hint":"euc-jp","uchardet":"EUC-JP","chardet":"EUC-JP","ced":"EUC-JP","agree":true,"hintMatchCount":3},{"name":"menu_ja_jp.eucjp.vim","size":347,"category":"stub","hint":"eucjp","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja_jp.ujis.vim","size":346,"category":"stub","hint":"ujis","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ja_jp.utf-8.vim","size":14156,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_japanese_japan.932.vim","size":12775,"category":"content","hint":"932","uchardet":"SHIFT_JIS","chardet":"Shift_JIS","ced":"Shift_JIS","agree":true,"hintMatchCount":3},{"name":"menu_ko.utf-8.vim","size":69,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ko_kr.euckr.vim","size":10560,"category":"content","hint":"euckr","uchardet":"UHC","chardet":"EUC-KR","ced":"EUC-KR","agree":true,"hintMatchCount":3},{"name":"menu_ko_kr.utf-8.vim","size":12055,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_ko_kr.vim","size":146,"category":"stub","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"menu_nl.latin1.vim","size":74,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_nl.utf-8.vim","size":93,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_nl_nl.latin1.vim","size":12568,"category":"content","hint":"latin1","uchardet":"MAC-CENTRALEUROPE","chardet":"ISO-8859-2","ced":"windows-1257","agree":false,"hintMatchCount":0},{"name":"menu_nl_nl.utf-8.vim","size":93,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_no.latin1.vim","size":125,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_no.utf-8.vim","size":143,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_no_no.latin1.vim","size":10773,"category":"content","hint":"latin1","uchardet":"ISO-8859-15","chardet":"ISO-8859-15","ced":"ISO-8859-1","agree":false,"hintMatchCount":1},{"name":"menu_no_no.utf-8.vim","size":146,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_pl.cp1250.vim","size":76,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_pl_pl.cp1250.vim","size":76,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_pl_pl.iso_8859-2.vim","size":12338,"category":"content","hint":"iso_8859-2","uchardet":"ISO-8859-2","chardet":"windows-1252","ced":"ISO-8859-2","agree":false,"hintMatchCount":2},{"name":"menu_pl_pl.utf-8.vim","size":12513,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_polish_poland.1250.vim","size":12334,"category":"content","hint":"1250","uchardet":"WINDOWS-1250","chardet":"windows-1252","ced":"windows-1250","agree":false,"hintMatchCount":2},{"name":"menu_pt_br.latin1.vim","size":67,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_pt_br.utf-8.vim","size":86,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_pt_br.vim","size":13566,"category":"content","hint":null,"uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":null},{"name":"menu_pt_pt.latin1.vim","size":66,"category":"stub","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_pt_pt.utf-8.vim","size":67,"category":"stub","hint":"utf-8","uchardet":"WINDOWS-1258","chardet":"ISO-8859-9","ced":"UTF-8","agree":false,"hintMatchCount":1},{"name":"menu_pt_pt.vim","size":11228,"category":"content","hint":null,"uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":null},{"name":"menu_ru.cp1251.vim","size":71,"category":"stub","hint":"cp1251","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ru.koi8-r.vim","size":71,"category":"stub","hint":"koi8-r","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ru.utf-8.vim","size":70,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_ru.vim","size":64,"category":"stub","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"menu_ru_ru.cp1251.vim","size":16277,"category":"content","hint":"cp1251","uchardet":"WINDOWS-1251","chardet":"windows-1251","ced":"windows-1251","agree":true,"hintMatchCount":3},{"name":"menu_ru_ru.koi8-r.vim","size":16277,"category":"content","hint":"koi8-r","uchardet":"KOI8-R","chardet":"KOI8-R","ced":"KOI8-R","agree":true,"hintMatchCount":3},{"name":"menu_ru_ru.utf-8.vim","size":20534,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_ru_ru.vim","size":660,"category":"stub","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"menu_sk.cp1250.vim","size":88,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sk_sk.1250.vim","size":217,"category":"stub","hint":"1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sk_sk.cp1250.vim","size":88,"category":"stub","hint":"cp1250","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sk_sk.iso_8859-2.vim","size":10166,"category":"content","hint":"iso_8859-2","uchardet":"ISO-8859-2","chardet":"windows-1250","ced":"ISO-8859-10","agree":false,"hintMatchCount":1},{"name":"menu_sk_sk.vim","size":216,"category":"stub","hint":null,"uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":null},{"name":"menu_sl_si.cp1250.vim","size":13173,"category":"content","hint":"cp1250","uchardet":"WINDOWS-1250","chardet":"windows-1252","ced":"windows-1250","agree":false,"hintMatchCount":2},{"name":"menu_sl_si.latin2.vim","size":13177,"category":"content","hint":"latin2","uchardet":"ISO-8859-2","chardet":"windows-1252","ced":"ISO-8859-2","agree":false,"hintMatchCount":2},{"name":"menu_sl_si.utf-8.vim","size":13915,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_slovak_slovak_republic.1250.vim","size":11907,"category":"content","hint":"1250","uchardet":"WINDOWS-1250","chardet":"ISO-8859-2","ced":"windows-1250","agree":false,"hintMatchCount":2},{"name":"menu_spanish_spain.850.vim","size":41,"category":"stub","hint":"850","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sr.utf-8.vim","size":70,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sr_rs.ascii.vim","size":12937,"category":"content","hint":"ascii","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":2},{"name":"menu_sr_rs.iso_8859-2.vim","size":12929,"category":"content","hint":"iso_8859-2","uchardet":"ISO-8859-2","chardet":"ISO-8859-1","ced":"windows-1250","agree":false,"hintMatchCount":1},{"name":"menu_sr_rs.iso_8859-5.vim","size":12840,"category":"content","hint":"iso_8859-5","uchardet":"ISO-8859-5","chardet":"ISO-8859-5","ced":"ISO-8859-5","agree":true,"hintMatchCount":3},{"name":"menu_sr_rs.utf-8.vim","size":15795,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_sr_yu.ascii.vim","size":70,"category":"stub","hint":"ascii","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":2},{"name":"menu_sr_yu.iso_8859-2.vim","size":75,"category":"stub","hint":"iso_8859-2","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sr_yu.iso_8859-5.vim","size":75,"category":"stub","hint":"iso_8859-5","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sr_yu.utf-8.vim","size":70,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sv.latin1.vim","size":71,"category":"stub","hint":"latin1","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sv.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_sv_se.latin1.vim","size":11250,"category":"content","hint":"latin1","uchardet":"ISO-8859-1","chardet":"ISO-8859-1","ced":"ISO-8859-1","agree":true,"hintMatchCount":3},{"name":"menu_sv_se.utf-8.vim","size":90,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_tr.cp1254.vim","size":71,"category":"stub","hint":"cp1254","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_tr.iso_8859-9.vim","size":75,"category":"stub","hint":"iso_8859-9","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_tr.utf-8.vim","size":70,"category":"stub","hint":"utf-8","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_tr_tr.cp1254.vim","size":13108,"category":"content","hint":"cp1254","uchardet":"ISO-8859-9","chardet":"ISO-8859-9","ced":"ISO-8859-9","agree":true,"hintMatchCount":0},{"name":"menu_tr_tr.iso_8859-9.vim","size":13112,"category":"content","hint":"iso_8859-9","uchardet":"ISO-8859-9","chardet":"ISO-8859-9","ced":"ISO-8859-9","agree":true,"hintMatchCount":3},{"name":"menu_tr_tr.utf-8.vim","size":13486,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_uk_ua.cp1251.vim","size":10326,"category":"content","hint":"cp1251","uchardet":"WINDOWS-1251","chardet":"windows-1251","ced":"windows-1251","agree":true,"hintMatchCount":3},{"name":"menu_uk_ua.koi8-u.vim","size":10326,"category":"content","hint":"koi8-u","uchardet":"KOI8-R","chardet":"KOI8-R","ced":"KOI8-U","agree":false,"hintMatchCount":1},{"name":"menu_uk_ua.utf-8.vim","size":12876,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_vi_vn.vim","size":14118,"category":"content","hint":null,"uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":null},{"name":"menu_zh.big5.vim","size":89,"category":"stub","hint":"big5","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh.cp936.vim","size":98,"category":"stub","hint":"cp936","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh.cp950.vim","size":89,"category":"stub","hint":"cp950","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh.gb2312.vim","size":96,"category":"stub","hint":"gb2312","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_cn.18030.vim","size":82,"category":"stub","hint":"18030","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_cn.cp936.vim","size":98,"category":"stub","hint":"cp936","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_cn.gb2312.vim","size":608,"category":"stub","hint":"gb2312","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_cn.gbk.vim","size":82,"category":"stub","hint":"gbk","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_cn.utf-8.vim","size":23662,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3},{"name":"menu_zh_tw.big5.vim","size":89,"category":"stub","hint":"big5","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_tw.cp950.vim","size":89,"category":"stub","hint":"cp950","uchardet":"ASCII","chardet":"ASCII","ced":"unknown","agree":true,"hintMatchCount":0},{"name":"menu_zh_tw.utf-8.vim","size":13591,"category":"content","hint":"utf-8","uchardet":"UTF-8","chardet":"UTF-8","ced":"UTF-8","agree":true,"hintMatchCount":3}];
+
+  const catLabel = { content: "Content", stub: "Stub", toplevel: "Build file" };
+
+  function normTok(s) {
+    if (!s) return null;
+    return s.trim().toLowerCase();
+  }
+
+  const ALIASES = {
+    "utf-8":"utf8","utf8":"utf8","ascii":"ascii","us-ascii":"ascii",
+    "latin1":"l1","iso-8859-1":"l1","iso_8859-1":"l1",
+    "latin2":"l2","iso-8859-2":"l2","iso_8859-2":"l2",
+    "iso-8859-5":"l5","iso_8859-5":"l5","iso-8859-9":"l9","iso_8859-9":"l9",
+    "windows-1250":"cp1250","cp1250":"cp1250","1250":"cp1250",
+    "windows-1251":"cp1251","cp1251":"cp1251",
+    "windows-1252":"cp1252","cp1252":"cp1252","1252":"cp1252",
+    "windows-1254":"cp1254","cp1254":"cp1254",
+    "koi8-r":"koi8r","koi8-u":"koi8u",
+    "euc-jp":"eucjp","eucjp":"eucjp","ujis":"eucjp",
+    "cp932":"sjis","932":"sjis","shift_jis":"sjis",
+    "euc-kr":"euckr","euckr":"euckr","uhc":"euckr",
+    "big5":"big5","cp950":"big5","950":"big5",
+    "gb2312":"gb2312","936":"gbk","cp936":"gbk","gbk":"gbk",
+    "18030":"gb18030","gb18030":"gb18030",
+  };
+  function fam(tok) {
+    const n = normTok(tok);
+    if (!n) return null;
+    return ALIASES[n] || n;
+  }
+
+  function cellClass(hint, value) {
+    if (!hint || !value || normTok(value) === "unknown") return "na";
+    return fam(hint) === fam(value) ? "hit" : "miss";
+  }
+
+  // stats
+  const total = DATA.length;
+  const content = DATA.filter(r => r.category === "content");
+  const stub = DATA.filter(r => r.category === "stub");
+  const agreeContent = content.filter(r => r.agree).length;
+  const statsEl = document.getElementById("stats");
+  const stats = [
+    { n: total, l: "files scanned" },
+    { n: content.length, l: "carry real localized text" },
+    { n: stub.length, l: "are ASCII include-stubs" },
+    { n: agreeContent + "/" + content.length, l: "content files, all 3 tools agree" },
+  ];
+  statsEl.innerHTML = stats.map(s => `<div class="stat"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join("");
+
+  // table
+  const rowsEl = document.getElementById("rows");
+  const searchEl = document.getElementById("search");
+  const countEl = document.getElementById("countLabel");
+  let activeCat = "all";
+  let disagreeOnly = false;
+  let sortKey = "name";
+  let sortDir = 1;
+
+  function render() {
+    let rows = DATA.filter(r => activeCat === "all" || r.category === activeCat);
+    const q = searchEl.value.trim().toLowerCase();
+    if (q) rows = rows.filter(r => r.name.toLowerCase().includes(q));
+    if (disagreeOnly) rows = rows.filter(r => !r.agree);
+
+    rows = rows.slice().sort((a, b) => {
+      let av = a[sortKey], bv = b[sortKey];
+      if (sortKey === "agree") { av = a.agree ? 1 : 0; bv = b.agree ? 1 : 0; }
+      if (typeof av === "string") av = av.toLowerCase();
+      if (typeof bv === "string") bv = bv.toLowerCase();
+      if (av === null || av === undefined) av = "";
+      if (bv === null || bv === undefined) bv = "";
+      if (av < bv) return -1 * sortDir;
+      if (av > bv) return 1 * sortDir;
+      return 0;
+    });
+
+    rowsEl.innerHTML = rows.map(r => `
+      <tr>
+        <td class="fname">${r.name}</td>
+        <td class="size">${r.size.toLocaleString()}</td>
+        <td><span class="badge ${r.category}">${catLabel[r.category]}</span></td>
+        <td class="hint">${r.hint ? r.hint : "—"}</td>
+        <td class="enc ${cellClass(r.hint, r.uchardet)}">${r.uchardet}</td>
+        <td class="enc ${cellClass(r.hint, r.chardet)}">${r.chardet}</td>
+        <td class="enc ${cellClass(r.hint, r.ced)}">${r.ced}</td>
+        <td class="agree-cell ${r.agree ? 'ok' : 'warn'}"><span class="dot ${r.agree ? 'ok' : 'warn'}"></span>${r.agree ? 'agree' : 'differ'}</td>
+      </tr>
+    `).join("");
+
+    countEl.textContent = rows.length + " of " + total + " shown";
+  }
+
+  document.getElementById("catChips").addEventListener("click", (e) => {
+    const btn = e.target.closest("button.chip");
+    if (!btn) return;
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll("#catChips .chip").forEach(b => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+    render();
+  });
+  document.getElementById("disagreeOnly").addEventListener("click", (e) => {
+    disagreeOnly = !disagreeOnly;
+    e.target.setAttribute("aria-pressed", disagreeOnly ? "true" : "false");
+    render();
+  });
+  searchEl.addEventListener("input", render);
+  document.querySelectorAll("thead th[data-key]").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.key;
+      if (sortKey === key) sortDir *= -1; else { sortKey = key; sortDir = 1; }
+      document.querySelectorAll("thead th").forEach(x => x.classList.remove("sorted"));
+      th.classList.add("sorted");
+      render();
+    });
+  });
+
+  render();
+</script>
